@@ -1,25 +1,31 @@
 %if 0%{?fedora}
-%global         with_python3    1
+%global         with_python3    0
 %endif #fedora
 
 # disable debug package cause archful
-%global         debug_package   %{nil}
-%global commit 54a154d8b251df5e4788570dac4bea3cfa70b199
+%global debug_package   %{nil}
+
+%global owner docker
+%global project docker-py
+%global commit cc399d22b4f0631e5901019b005aa5109dc635a0
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 
-Name:           python-docker-py
-Version:        1.4.0
-Release:        118%{?dist}
+Name:           python-%{project}
+Version:        1.7.2
+Release:        1%{?dist}
 Summary:        An API client for docker written in Python
 License:        ASL 2.0
-URL:            https://github.com/docker/docker-py
-Source0:        https://github.com/rhatdan/docker-py/archive/%{commit}.tar.gz
+URL:            https://github.com/%{owner}/%{project}/
+Source0:        https://github.com/%{owner}/%{project}/archive/%{commit}/%{project}-%{commit}.tar.gz
+Patch1:         remote-inspection.patch
+
 BuildArch:      noarch
 BuildRequires:  python2-devel
 BuildRequires:  python-setuptools
-BuildRequires:  python-tools
-BuildRequires:  python-websocket-client >= 0.11.0
-BuildRequires:  python-coverage
+
+Requires:       python-requests
+Requires:       python-websocket-client >= 0.32.0
+Requires:       python-six >= 1.4.0
 
 %if 0%{?with_python3}
 BuildRequires:  python3-devel
@@ -30,16 +36,6 @@ BuildRequires:  python3-websocket-client >= 0.11.0
 BuildRequires:  python3-coverage >= 3.7.1
 %endif # with_python3
 
-%if 0%{?fedora} >= 21
-BuildRequires:  python-requests >= 2.2.1
-Requires:       python-requests >= 2.2.1
-%else
-BuildRequires:  python-requests
-Requires:       python-requests
-%endif
-
-Requires:       python-websocket-client >= 0.11.0
-Requires:       python-six >= 1.3.0
 Obsoletes:      docker-python <= 1.4.0-115.x86_64
 Provides:       docker-python == %{version}-%{release}
 
@@ -58,7 +54,8 @@ A Python 3 interface to Docker
 %endif # with_python3
 
 %prep
-%setup -q -n docker-py-%{commit}
+%setup -q -n %{project}-%{commit}
+%patch1 -p 1
 
 %if 0%{?with_python3}
 rm -rf %{py3dir}
@@ -87,7 +84,9 @@ popd
 %endif # with_python3
 
 %check
-[ ! -w /run/docker.sock ] || make test
+# we need pytest and a bunch of packages which are not available in RHEL
+# PYTHONPATH="${PWD}" py.test-%%{python2_version} tests/unit/
+
 
 %files
 %doc LICENSE README.md
@@ -104,6 +103,12 @@ popd
 %endif # with_python3
 
 %changelog
+* Fri Mar 04 2016 Tomas Tomecek <ttomecek@redhat.com> - 1.7.2-1
+- new upstream release: 1.7.2
+
+* Wed Jan 13 2016 Tomas Tomecek <ttomecek@redhat.com> - 1.6.0-1
+- update to 1.6.0
+
 * Wed Nov 04 2015 Lokesh Mandvekar <lsm5@redhat.com> - 1.4.0-118
 - Resolves: rhbz#1254579 - previous docker-python was archful
 
