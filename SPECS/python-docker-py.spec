@@ -7,11 +7,11 @@
 
 %global owner docker
 %global project docker-py
-%global commit cc399d22b4f0631e5901019b005aa5109dc635a0
+%global commit dc164c71be59e9d905a79db33aa77ba45e2ece2b
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 
 Name:           python-%{project}
-Version:        1.7.2
+Version:        1.9.0
 Release:        1%{?dist}
 Summary:        An API client for docker written in Python
 License:        ASL 2.0
@@ -55,7 +55,8 @@ A Python 3 interface to Docker
 
 %prep
 %setup -q -n %{project}-%{commit}
-%patch1 -p 1
+sed -i '/python_version/d' setup.py
+#%%patch1 -p 1
 
 %if 0%{?with_python3}
 rm -rf %{py3dir}
@@ -103,6 +104,9 @@ popd
 %endif # with_python3
 
 %changelog
+* Wed Sep 07 2016 Lokesh Mandvekar <lsm5@redhat.com> - 1.9.0-1
+- Resolves: #1374058 - rebase to upstream 1.9.0
+
 * Fri Mar 04 2016 Tomas Tomecek <ttomecek@redhat.com> - 1.7.2-1
 - new upstream release: 1.7.2
 
