@@ -7,13 +7,16 @@
 
 Name:           python-%{project}
 Version:        1.10.6
-Release:        1%{?dist}
+Release:        3%{?dist}
 Summary:        An API client for docker written in Python
 License:        ASL 2.0
 URL:            https://github.com/%{owner}/%{project}/
 Source0:        https://github.com/%{owner}/%{project}/archive/%{commit}/%{project}-%{commit}.tar.gz
+Source1:        https://files.pythonhosted.org/packages/source/d/%{docker_pycreds_pypi_name}/%{docker_pycreds_pypi_name}-%{docker_pycreds_version}.tar.gz
 Patch1:         remote-inspection.patch
 Patch2:         setup-Neuter-extras_require-that-doesn-t-work-on-Cen.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1486189
+Patch3:         implement-cpu_rt_-switches.patch
 
 BuildArch:      noarch
 BuildRequires:  python2-devel
@@ -37,7 +40,6 @@ Provides:       docker-python == %{version}-%{release}
 Summary:        Python bindings for the docker credentials store API
 License:        ASL 2.0
 URL:            https://github.com/shin-/dockerpy-creds/
-Source1:        https://files.pythonhosted.org/packages/source/d/%{docker_pycreds_pypi_name}/%{docker_pycreds_pypi_name}-%{docker_pycreds_version}.tar.gz
 BuildArch:      noarch
 Requires:       python-six
 
@@ -49,6 +51,7 @@ Python bindings for the docker credentials store API
 %setup -q -n %{project}-%{commit}
 %patch1 -p 1
 %patch2 -p 1
+%patch3 -p 1
 gzip -dc %{SOURCE1} | tar -xvvf -
 
 
@@ -79,6 +82,12 @@ popd
 
 
 %changelog
+* Wed Sep 06 2017 Tomas Tomecek <ttomecek@redhat.com> - 1.10.6-3
+- fix the backport of cpu_rt_* options
+
+* Mon Sep 04 2017 Tomas Tomecek <ttomecek@redhat.com> - 1.10.6-2
+- backport cpu_rt_* options, rhbz#1486189
+
 * Tue Dec 20 2016 Tomas Tomecek <ttomecek@redhat.com> - 1.10.6-1
 - update to 1.10.6
 
