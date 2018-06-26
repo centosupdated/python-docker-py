@@ -7,7 +7,7 @@
 
 Name:           python-%{project}
 Version:        1.10.6
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        An API client for docker written in Python
 License:        ASL 2.0
 URL:            https://github.com/%{owner}/%{project}/
@@ -17,6 +17,11 @@ Patch1:         remote-inspection.patch
 Patch2:         setup-Neuter-extras_require-that-doesn-t-work-on-Cen.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1486189
 Patch3:         implement-cpu_rt_-switches.patch
+# This patch fixes https://bugzilla.redhat.com/show_bug.cgi?id=1501782 and also
+# contains all the fixes which happened in utils/socket.py; this module covers
+# the streaming connections, custom protocol of exec/attach and other
+# socket-related operations
+Patch4:         backport-util-socket-fixes-rhbz1501782.patch
 
 BuildArch:      noarch
 BuildRequires:  python2-devel
@@ -52,6 +57,7 @@ Python bindings for the docker credentials store API
 %patch1 -p 1
 %patch2 -p 1
 %patch3 -p 1
+%patch4 -p 1
 gzip -dc %{SOURCE1} | tar -xvvf -
 
 
@@ -82,6 +88,9 @@ popd
 
 
 %changelog
+* Thu May 10 2018 Tomas Tomecek <ttomecek@redhat.com> - 1.10.6-4
+- Resolve #1501782: don't break on 0-length frames
+
 * Wed Sep 06 2017 Tomas Tomecek <ttomecek@redhat.com> - 1.10.6-3
 - fix the backport of cpu_rt_* options
 
