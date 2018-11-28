@@ -3,11 +3,13 @@
 %global commit 997e583ea9a7b33113edd91d5bee73d25d720448
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 %global docker_pycreds_pypi_name docker-pycreds
-%global docker_pycreds_version 0.2.1
+%global docker_py_version 1.10.6
+%global docker_pycreds_version 0.3.0
 
 Name:           python-%{project}
-Version:        1.10.6
-Release:        4%{?dist}
+Version:        %{docker_py_version}
+Epoch:          1
+Release:        7%{?dist}
 Summary:        An API client for docker written in Python
 License:        ASL 2.0
 URL:            https://github.com/%{owner}/%{project}/
@@ -44,6 +46,7 @@ Provides:       docker-python == %{version}-%{release}
 %package -n python-docker-pycreds
 Summary:        Python bindings for the docker credentials store API
 License:        ASL 2.0
+Version:        %{docker_pycreds_version}
 URL:            https://github.com/shin-/dockerpy-creds/
 BuildArch:      noarch
 Requires:       python-six
@@ -78,7 +81,7 @@ popd
 %files
 %doc LICENSE README.md
 %{python_sitelib}/docker
-%{python_sitelib}/docker_py-%{version}*
+%{python_sitelib}/docker_py-%{docker_py_version}*
 
 
 %files -n python-docker-pycreds
@@ -88,6 +91,15 @@ popd
 
 
 %changelog
+* Tue Oct 30 2018 Tomas Tomecek <ttomecek@redhat.com> - 1:1.10.6-7
+- Rebase pycreds to 0.3.0
+
+* Thu Oct 25 2018 Tomas Tomecek <ttomecek@redhat.com> - 1:1.10.6-6
+- increase epoch so pycreds can be updated
+
+* Thu Oct 25 2018 Tomas Tomecek <ttomecek@redhat.com> - 1.10.6-5
+- use correct version for pycreds #1641795
+
 * Thu May 10 2018 Tomas Tomecek <ttomecek@redhat.com> - 1.10.6-4
 - Resolve #1501782: don't break on 0-length frames
 
