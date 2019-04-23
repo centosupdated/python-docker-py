@@ -9,7 +9,7 @@
 Name:           python-%{project}
 Version:        %{docker_py_version}
 Epoch:          1
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        An API client for docker written in Python
 License:        ASL 2.0
 URL:            https://github.com/%{owner}/%{project}/
@@ -24,6 +24,8 @@ Patch3:         implement-cpu_rt_-switches.patch
 # the streaming connections, custom protocol of exec/attach and other
 # socket-related operations
 Patch4:         backport-util-socket-fixes-rhbz1501782.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1687227
+Patch5:         backport-init-and-init_path-to-create_host_config.patch
 
 BuildArch:      noarch
 BuildRequires:  python2-devel
@@ -63,7 +65,8 @@ Python bindings for the docker credentials store API
 %patch2 -p 1
 %patch3 -p 1
 %patch4 -p 1
-gzip -dc %{SOURCE1} | tar -xvvf -
+%patch5 -p 1
+gzip -dc %{SOURCE1} | tar -xf -
 
 
 %build
@@ -93,6 +96,9 @@ popd
 
 
 %changelog
+* Fri Mar 22 2019 Tomas Tomecek <ttomecek@redhat.com> - 1:1.10.6-9
+- backport init and init_path to create_host_config (#1687227)
+
 * Tue Dec 04 2018 Yaakov Selkowitz <yselkowi@redhat.com> - 1:1.10.6-8
 - Provides: python-docker for compatibility with old docker-python (#1655833)
 
